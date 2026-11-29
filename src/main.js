@@ -6,8 +6,13 @@ import Gtk from 'gi://Gtk?version=4.0';
 import {listThemes, paintable, installArchive, removePack, CUSTOM_ID} from './iconthemes.js';
 import * as O from './overrides.js';
 import {applyToApp as applySedge} from './sedge/sedge.js';
+import {FileStore} from './sedge/themes.js';
+import {ThemeManager, addToMenu} from './sedge/theme-picker.js';
 
 const APP_ID = 'io.github.webhookstudios.Fern';
+// The theme choice (Sedge picker), set up when the app starts.
+let themeStore = null;
+let themeManager = null;
 const SEDGE_DIR = GLib.build_filenamev([GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]), 'sedge']);
 const PREVIEW = ['user-home', 'user-trash', 'folder', 'folder-documents', 'folder-pictures', 'folder-music'];
 
@@ -48,7 +53,9 @@ class FernWindow {
         const header = new Adw.HeaderBar({title_widget: switcher});
         const menu = new Gio.Menu();
         menu.append('About Fern', 'app.about');
-        header.pack_end(new Gtk.MenuButton({icon_name: 'open-menu-symbolic', menu_model: menu, tooltip_text: 'Main menu'}));
+        this.menuButton = new Gtk.MenuButton({icon_name: 'open-menu-symbolic', menu_model: menu, tooltip_text: 'Main menu'});
+        addToMenu(this.menuButton, themeStore);
+        header.pack_end(this.menuButton);
 
         this.packsPage = new Adw.PreferencesPage();
         this.specialPage = new Adw.PreferencesPage();
@@ -278,7 +285,11 @@ class FernWindow {
 
 export function main() {
     const app = new Adw.Application({application_id: APP_ID});
-    app.connect('startup', () => applySedge(SEDGE_DIR));
+    app.connect('startup', () => {
+        applySedge(SEDGE_DIR);
+        themeStore = new FileStore(APP_ID);
+        themeManager = new ThemeManager(themeStore);
+    });
     const about = new Gio.SimpleAction({name: 'about'});
     about.connect('activate', () => new Adw.AboutDialog({
         application_name: 'Fern', application_icon: APP_ID, developer_name: 'webhookstudios',

@@ -10,6 +10,7 @@ DEST="$DATA/fern/app"
 mkdir -p "$DEST" "$DATA/applications" "$DATA/icons/hicolor/scalable/apps"
 rm -rf "$DEST"/*
 cp "$ROOT"/src/*.js "$DEST/"
+cp -r "$ROOT/src/sedge" "$DEST/"
 cp "$ROOT/bin/fern" "$DEST/launcher.js"
 cp "$ROOT/data/$APP_ID.svg" "$DATA/icons/hicolor/scalable/apps/"
 ICON="$DATA/icons/hicolor/scalable/apps/$APP_ID.svg"
