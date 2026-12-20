@@ -6,7 +6,7 @@ import Gtk from 'gi://Gtk?version=4.0';
 import {listThemes, paintable, installArchive, removePack, CUSTOM_ID} from './iconthemes.js';
 import * as O from './overrides.js';
 import {applyToApp as applySedge} from './sedge/sedge.js';
-import {FileStore} from './sedge/themes.js';
+import {FileStore, SharedStore} from './sedge/themes.js';
 import {ThemeManager, addToMenu} from './sedge/theme-picker.js';
 
 const APP_ID = 'io.github.webhookstudios.Fern';
@@ -287,7 +287,7 @@ export function main() {
     const app = new Adw.Application({application_id: APP_ID});
     app.connect('startup', () => {
         applySedge(SEDGE_DIR);
-        themeStore = new FileStore(APP_ID);
+        themeStore = new SharedStore(APP_ID, 'Fern', new FileStore(APP_ID));
         themeManager = new ThemeManager(themeStore);
     });
     const about = new Gio.SimpleAction({name: 'about'});
